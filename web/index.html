@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>AI 企业知识助手</title>
+  <style>
+    :root { --blue:#1f4e79; --bg:#f5f7fb; --card:#fff; --line:#d9e2f3; --text:#1f2937; --muted:#64748b; }
+    * { box-sizing: border-box; }
+    body { margin:0; font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif; background:var(--bg); color:var(--text); }
+    .app { max-width: 980px; margin: 0 auto; padding: 24px 16px 40px; }
+    header { margin-bottom: 18px; }
+    h1 { margin:0 0 6px; color:var(--blue); font-size:26px; }
+    .sub { color:var(--muted); font-size:14px; }
+    .chat { background:var(--card); border:1px solid var(--line); border-radius:18px; overflow:hidden; box-shadow:0 10px 30px rgba(31,78,121,.08); }
+    #messages { height: 56vh; min-height: 360px; overflow-y:auto; padding:22px; display:flex; flex-direction:column; gap:14px; }
+    .msg { max-width: 82%; padding:12px 14px; border-radius:14px; white-space:pre-wrap; line-height:1.65; font-size:14.5px; }
+    .user { align-self:flex-end; background:var(--blue); color:#fff; border-bottom-right-radius:4px; }
+    .assistant { align-self:flex-start; background:#eef4fb; border-bottom-left-radius:4px; }
+    .error { align-self:center; background:#fff1f2; color:#be123c; border:1px solid #fecdd3; padding:10px 14px; border-radius:10px; font-size:14px; }
+    .composer { display:flex; gap:10px; padding:16px; border-top:1px solid var(--line); background:#fff; }
+    textarea { flex:1; resize:none; min-height:46px; max-height:140px; padding:12px 14px; border:1px solid var(--line); border-radius:12px; font:inherit; outline:none; }
+    textarea:focus { border-color:var(--blue); box-shadow:0 0 0 3px rgba(31,78,121,.12); }
+    button { border:0; background:var(--blue); color:white; padding:0 20px; border-radius:12px; font-size:15px; cursor:pointer; }
+    button:disabled { opacity:.55; cursor:not-allowed; }
+    .hint { padding:0 16px 14px; color:var(--muted); font-size:12.5px; background:#fff; }
+  </style>
+</head>
+<body>
+  <main class="app">
+    <header>
+      <h1>AI 企业知识助手</h1>
+      <div class="sub">第 1 周 Demo：流式对话、多轮上下文、错误处理。当前默认 Mock 模式，配置真实模型后可切换。</div>
+    </header>
+    <section class="chat">
+      <div id="messages" aria-live="polite"></div>
+      <div class="composer">
+        <textarea id="input" placeholder="输入问题，例如：出差报销需要哪些材料？"></textarea>
+        <button id="send">发送</button>
+      </div>
+      <div class="hint">提示：Enter 发送，Shift + Enter 换行。</div>
+    </section>
+  </main>
+  <script src="./app.js"></script>
+</body>
+</html>
