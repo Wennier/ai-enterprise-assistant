@@ -22,6 +22,13 @@ function addError(message) {
   messagesEl.scrollTop = messagesEl.scrollHeight;
 }
 
+function addUsage(anchorEl, usage) {
+  const el = document.createElement('div');
+  el.className = 'usage';
+  el.textContent = `输入 ${usage.prompt_tokens ?? '-'} · 输出 ${usage.completion_tokens ?? '-'} · 合计 ${usage.total_tokens ?? '-'} tokens`;
+  anchorEl.insertAdjacentElement('afterend', el);
+}
+
 function setLoading(value) {
   loading = value;
   sendBtn.disabled = value;
@@ -55,6 +62,7 @@ async function sendMessage() {
     const decoder = new TextDecoder('utf-8');
     let buffer = '';
     let answer = '';
+    let usage = null;
 
     while (true) {
       const { done, value } = await reader.read();
@@ -74,6 +82,10 @@ async function sendMessage() {
         if (eventLine && eventLine.includes('error')) {
           throw new Error(payload.error || '模型调用失败');
         }
+        if (eventLine && eventLine.includes('usage')) {
+          usage = payload.usage;
+          continue;
+        }
         if (payload.delta) {
           answer += payload.delta;
           assistantEl.textContent = answer;
@@ -84,6 +96,7 @@ async function sendMessage() {
 
     if (!answer) throw new Error('未收到模型返回内容');
     history.push({ role: 'assistant', content: answer });
+    if (usage) addUsage(assistantEl, usage);
   } catch (error) {
     assistantEl.remove();
     addError(error.message || '请求失败，请稍后重试');

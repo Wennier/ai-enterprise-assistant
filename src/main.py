@@ -41,9 +41,12 @@ async def chat(request: ChatRequest) -> ChatResponse:
 async def chat_stream(request: ChatRequest) -> StreamingResponse:
     async def event_generator():
         try:
-            async for delta in llm_client.stream_chat(request.messages, request.session_id):
-                payload = json.dumps({"delta": delta}, ensure_ascii=False)
-                yield f"data: {payload}\n\n"
+            async for chunk in llm_client.stream_chat(request.messages, request.session_id):
+                payload = json.dumps(chunk, ensure_ascii=False)
+                if "usage" in chunk:
+                    yield f"event: usage\ndata: {payload}\n\n"
+                else:
+                    yield f"data: {payload}\n\n"
             yield "data: [DONE]\n\n"
         except RuntimeError as exc:
             payload = json.dumps({"error": str(exc)}, ensure_ascii=False)

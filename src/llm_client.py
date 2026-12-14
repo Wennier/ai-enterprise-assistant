@@ -3,6 +3,7 @@ import logging
 import time
 import uuid
 from collections.abc import AsyncIterator
+from typing import Any
 
 from .config import Settings, get_settings
 from .schemas import ChatMessage
@@ -124,7 +125,7 @@ class LLMClient:
             "mock": False,
         }
 
-    async def stream_chat(self, messages: list[ChatMessage], session_id: str | None = None) -> AsyncIterator[str]:
+    async def stream_chat(self, messages: list[ChatMessage], session_id: str | None = None) -> AsyncIterator[dict[str, Any]]:
         session_id = session_id or str(uuid.uuid4())
         started = time.perf_counter()
         payload = self.normalize_messages(messages)
@@ -132,7 +133,7 @@ class LLMClient:
         if self.settings.llm_mock_mode:
             answer = self._mock_answer(messages)
             for chunk in answer:
-                yield chunk
+                yield {"delta": chunk}
                 await asyncio.sleep(0.02)
             logger.info("mock stream success session_id=%s elapsed=%.3fs", session_id, time.perf_counter() - started)
             return
@@ -153,7 +154,15 @@ class LLMClient:
                     usage = event.usage
                 delta = event.choices[0].delta.content if event.choices else None
                 if delta:
-                    yield delta
+                    yield {"delta": delta}
+            if usage:
+                yield {
+                    "usage": {
+                        "prompt_tokens": getattr(usage, "prompt_tokens", None),
+                        "completion_tokens": getattr(usage, "completion_tokens", None),
+                        "total_tokens": getattr(usage, "total_tokens", None),
+                    }
+                }
         except errors["auth"] as exc:
             logger.error("LLM 流式鉴权失败 session_id=%s: %s", session_id, exc)
             raise RuntimeError("模型鉴权失败，请检查 LLM_API_KEY 和模型配置") from exc
