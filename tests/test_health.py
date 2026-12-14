@@ -1,3 +1,7 @@
+import os
+
+os.environ["LLM_MOCK_MODE"] = "true"
+
 from fastapi.testclient import TestClient
 
 from src.main import app

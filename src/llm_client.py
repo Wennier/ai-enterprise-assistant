@@ -138,6 +138,7 @@ class LLMClient:
             return
 
         client, errors = self._load_openai()
+        usage = None
         try:
             stream = await client.chat.completions.create(
                 model=self.settings.llm_model,
@@ -145,8 +146,11 @@ class LLMClient:
                 temperature=0.2,
                 max_tokens=1200,
                 stream=True,
+                stream_options={"include_usage": True},
             )
             async for event in stream:
+                if event.usage:
+                    usage = event.usage
                 delta = event.choices[0].delta.content if event.choices else None
                 if delta:
                     yield delta
@@ -166,7 +170,13 @@ class LLMClient:
             logger.error("LLM 流式接口错误 session_id=%s status=%s: %s", session_id, exc.status_code, exc)
             raise RuntimeError(f"模型接口返回错误：{exc.status_code}") from exc
         finally:
-            logger.info("stream finished session_id=%s elapsed=%.3fs", session_id, time.perf_counter() - started)
+            logger.info(
+                "stream finished session_id=%s model=%s elapsed=%.3fs total_tokens=%s",
+                session_id,
+                self.settings.llm_model,
+                time.perf_counter() - started,
+                getattr(usage, "total_tokens", None) if usage else None,
+            )
 
     @staticmethod
     def _mock_answer(messages: list[ChatMessage]) -> str:
